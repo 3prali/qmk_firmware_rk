@@ -42,6 +42,10 @@ uint8_t wireless_keyboard_leds(void) {
 }
 
 void wireless_send_keyboard(report_keyboard_t *report) {
+    if (MD_STATE_PAIRING == *md_getp_state()) {
+        return;
+    }
+
     uint8_t wls_report_kb[MD_SND_CMD_KB_LEN] = {0};
 
     if (*md_getp_state() != MD_STATE_CONNECTED) {
@@ -56,6 +60,10 @@ void wireless_send_keyboard(report_keyboard_t *report) {
 }
 
 void wireless_send_nkro(report_nkro_t *report) {
+    if (MD_STATE_PAIRING == *md_getp_state()) {
+        return;
+    }
+
     static report_keyboard_t temp_report_keyboard = {0};
     uint8_t wls_report_nkro[MD_SND_CMD_NKRO_LEN]  = {0};
 
@@ -130,6 +138,10 @@ void wireless_send_nkro(report_nkro_t *report) {
 }
 
 void wireless_send_mouse(report_mouse_t *report) {
+    if (MD_STATE_PAIRING == *md_getp_state()) {
+        return;
+    }
+
     typedef struct {
         uint8_t buttons;
         int8_t x;
@@ -157,6 +169,10 @@ void wireless_send_mouse(report_mouse_t *report) {
 }
 
 void wireless_send_extra(report_extra_t *report) {
+    if (MD_STATE_PAIRING == *md_getp_state()) {
+        return;
+    }
+
     uint16_t usage = 0;
 
     if (*md_getp_state() != MD_STATE_CONNECTED) {
@@ -191,11 +207,7 @@ void wireless_devs_change(uint8_t old_devs, uint8_t new_devs, bool reset) {
     bool changed = (old_devs == DEVS_USB) ? (new_devs != DEVS_USB) : (new_devs == DEVS_USB);
 
     if (changed) {
-        if (new_devs == DEVS_USB) set_transport(TRANSPORT_USB);
-        else if (*md_getp_state() == MD_STATE_CONNECTED) {
-            //set_transport((new_devs != DEVS_USB) ? TRANSPORT_WLS : TRANSPORT_USB);
-            set_transport(TRANSPORT_WLS);
-        }
+        set_transport((new_devs != DEVS_USB) ? TRANSPORT_WLS : TRANSPORT_USB);
     }
 
     if ((wls_devs != new_devs) || reset) {
